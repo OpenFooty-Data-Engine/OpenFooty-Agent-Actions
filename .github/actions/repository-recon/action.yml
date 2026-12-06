@@ -31,6 +31,8 @@ runs:
         scan_id="$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["scan_id"])' "$report")"
         echo "scan_id=$scan_id" >> "$GITHUB_OUTPUT"
         echo "report_path=$report" >> "$GITHUB_OUTPUT"
+        echo "OPENFOOTY_RECON_REPORT_PATH=$report" >> "$GITHUB_ENV"
+        echo "OPENFOOTY_RECON_SCAN_ID=$scan_id" >> "$GITHUB_ENV"
     - name: Upload reconnaissance report
       uses: actions/upload-artifact@v4
       with:
