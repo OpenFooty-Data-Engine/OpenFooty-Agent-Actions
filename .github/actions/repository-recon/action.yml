@@ -1,0 +1,40 @@
+name: OpenFooty Repository Reconnaissance
+description: Safely inventory a checked-out repository before an agent starts work.
+inputs:
+  repository-path:
+    description: Path to the already checked-out target repository.
+    required: false
+    default: .
+  artifact-name:
+    description: Name for the uploaded reconnaissance JSON artifact.
+    required: false
+    default: repository-reconnaissance
+outputs:
+  scan-id:
+    description: SHA-256 identifier for this reconnaissance report.
+    value: ${{ steps.scan.outputs.scan_id }}
+  report-path:
+    description: Path to the generated JSON report.
+    value: ${{ steps.scan.outputs.report_path }}
+runs:
+  using: composite
+  steps:
+    - name: Run safe repository scanner
+      id: scan
+      shell: bash
+      env:
+        REPOSITORY_PATH: ${{ inputs.repository-path }}
+      run: |
+        set -euo pipefail
+        report="${RUNNER_TEMP}/repository-reconnaissance.json"
+        python "${{ github.action_path }}/scanner.py" "$REPOSITORY_PATH" --output "$report"
+        scan_id="$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["scan_id"])' "$report")"
+        echo "scan_id=$scan_id" >> "$GITHUB_OUTPUT"
+        echo "report_path=$report" >> "$GITHUB_OUTPUT"
+    - name: Upload reconnaissance report
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ steps.scan.outputs.report_path }}
+        if-no-files-found: error
+        retention-days: 14
