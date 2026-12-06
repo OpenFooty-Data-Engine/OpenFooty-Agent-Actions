@@ -103,7 +103,7 @@ def scan_repository(root: str | Path) -> dict[str, Any]:
                     try:
                         if absolute.stat().st_size <= MAX_FILE_BYTES:
                             raw = absolute.read_bytes()
-                            if b"\\x00" not in raw:
+                            if b"\x00" not in raw:
                                 context[relative] = raw.decode("utf-8", errors="replace")[:MAX_CONTEXT_CHARS]
                     except OSError:
                         pass
